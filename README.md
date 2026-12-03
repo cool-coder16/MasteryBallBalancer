@@ -61,3 +61,17 @@ As of now, I’ve completed my warm-up project, except for the PCB which will ar
 ### Part Arrived! | 11/12/26
 
 My parts, and PCBs finally arrived!!! This meant that I could finally solder my warm-up project together (With the gerber [here](coin-flipper/gerber)), and CAD the holder for it (which I did, but it has some issues - uploaded [here](coin-flipper/cad/)), and I could start my final project. I got to work, and got my camera running the code, although I had to use `picamera2` as my module to get the input from the camera. Then, I CADed the arms on my servos, which I wired up, and connected to my CADed holder for the acrylic circle (CAD [here](ball-balancer/cad/)). The hardware was going along quite well, though I had to decide how far to put the servos, and what their '0' angle was going to be, before I could CAD the base. Lastly, I realized that the PCB (Gerber files [here](ball-balancer/gerber/)) was unneeded for the final project, because the servo driver already had spots for power and a capacitor, although I'll still use it for show.
+
+### STATUS UPDATE | 12/02/26
+
+It's been a while, but I'm finally updating! I've gotten all of my parts (I hope), and I'm through a lot of the CAD. Currently, I'm testing base designs to be able to make the camera see the entire plate, along with having the servos the correct distance to give them a good distance to move to both sides. I've gotten my servos moving, after cutting a USB-A to Micro-USB cable, and putting it into the servo driver. I thought it was really cool, and the wire's insides looked nice, so here: <br><br>
+
+<div align="center">
+ <img src="images/cut_wire.png" alt="Cut wire image" width="45%"> <img src="images/open_wire.jpg" alt="Open wire image" width="45%">
+</div>
+<br>
+Also, I wanted to show off my workspace, because I was working till 11, and it got pretty messy: <br><br>
+<div align="center">
+<img src="images/workspace.png" alt="Workspace image 1" width="45%">
+<img src="images/workspace2.png" alt="Workspace image 2" width="45%">
+</div>
