@@ -1,8 +1,8 @@
 import math
 import numpy as np
 
-R, L1, L2 = 125.6, 44.94, 85 # R: ball joint radius, L1: length of the bottom arm, L2: length of the top arm
-RS, H0 = 49.75, 83.0 # H0: Neutral height over servo shafts
+R, L1, L2 = 125.6, 44.94, 89.5 # R: ball joint radius, L1: length of the bottom arm, L2: length of the top arm
+RS, H0 = 70.1, 90 # H0: Neutral height over servo shafts
 AZ = [90, -30, -150] # Servo angles around center in degrees
 SIGN = [1, 1, 1] # Servo directions
 TRIM = [0, 0, 0] # Offset per servo in degrees

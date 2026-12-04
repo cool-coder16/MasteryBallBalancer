@@ -6,9 +6,9 @@ from kinematics import servo_angles
 from adafruit_servokit import ServoKit
 
 CHANNELS = [0, 1, 2]
-MAX_TILT, KP, DEADBAND = 6, 0.04, 15
+MAX_TILT, KP, DEADBAND = 10, 0.05, 15
 ALIGN_OFFSET = 0
-MIRROR_X = False
+MIRROR_X = True
 MIN_BLOB_AREA = 150
 
 def get_color(event, x, y, flags, param):
@@ -40,9 +40,9 @@ for ch in CHANNELS:
 time.sleep(1)
 
 ret_color = np.array([60, 138, 26])
-window = cv2.namedWindow("Camera")
+# window = cv2.namedWindow("Camera")
 errors = (65, 65, 65)
-cv2.setMouseCallback("Camera", get_color)
+# cv2.setMouseCallback("Camera", get_color)
 # error_tb = cv2.createTrackbar("error", "Camera", errors[0], 255, change_error)
 display = None
 move_servos(servo_angles(0, 0))
