@@ -6,10 +6,12 @@ from kinematics import servo_angles
 from adafruit_servokit import ServoKit
 
 CHANNELS = [0, 1, 2]
-MAX_TILT, KP, DEADBAND = 10, 0.05, 15
+MAX_TILT, KP, DEADBAND = 8, 0.03, 15
 ALIGN_OFFSET = 0
 MIRROR_X = True
-MIN_BLOB_AREA = 150
+MIRROR_Y = False
+MIN_BLOB_AREA = 1500
+MAX_BLOB_AREA = 100000
 
 def get_color(event, x, y, flags, param):
     global hsv, ret_color
@@ -68,7 +70,7 @@ try:
             display = hsv.copy()
             contours, hierarchy = cv2.findContours(inrange, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
             
-            contours = [c for c in contours if cv2.contourArea(c) > MIN_BLOB_AREA]
+            contours = [c for c in contours if cv2.contourArea(c) > MIN_BLOB_AREA and cv2.contourArea(c) < MAX_BLOB_AREA]
             if not contours: 
                 move_servos(servo_angles(0, 0))
             else:
@@ -88,6 +90,7 @@ try:
                 dx = center[0] - window_center[0]
                 dy = window_center[1] - center[1]
                 if MIRROR_X: dx *= -1
+                if MIRROR_Y: dy *= -1
                 error = math.hypot(dx, dy)
                 if error < DEADBAND:
                     tilt, az = 0, 0
