@@ -75,7 +75,7 @@ def find_ball(frame):
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, _OPEN)
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, _OPEN)
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    contours = [c for c in contours if MIN_BLOB_AREA < cv2.contourArea(c) < MAX_BLOB_AREA]
+    # contours = [c for c in contours if MIN_BLOB_AREA < cv2.contourArea(c) < MAX_BLOB_AREA]
     if not contours:
         return None
     c = max(contours, key=cv2.contourArea)
