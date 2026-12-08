@@ -7,7 +7,7 @@ from adafruit_servokit import ServoKit
 
 CHANNELS = [0, 1, 2]
 MAX_TILT, KP, DEADBAND = 8, 0.03, 15
-ALIGN_OFFSET = 0
+ALIGN_OFFSET = -114
 MIRROR_X = True
 MIRROR_Y = False
 MIN_BLOB_AREA = 1500
