@@ -10,8 +10,8 @@ MAX_TILT, DEADBAND = 5, 15
 ALIGN_OFFSET = -114
 MIRROR_X = False
 MIRROR_Y = False
-MIN_BLOB_AREA = 1500
-MAX_BLOB_AREA = 100000
+MIN_BLOB_AREA = 20000
+MAX_BLOB_AREA = 60000
 
 KP, KD = 0.02, 0.004
 prev = None
@@ -83,7 +83,6 @@ try:
             else:
                 contours = sorted(contours, key=lambda c: cv2.contourArea(c), reverse=True)
                 c = contours[0]
-                print(cv2.contourArea(c))
                 moment = cv2.moments(c)
                 
                 center = (moment['m10'] / moment['m00'], moment['m01'] / moment['m00'])
@@ -108,6 +107,8 @@ try:
                     vx = vy = 0
                 prev, prev_t = (dx, dy), now
                 ex, ey = KP * dx + KD * vx, KP * dy + KD * vy
+                
+                print(ex, ey)
                 
                 error = math.hypot(dx, dy)
                 if error < DEADBAND:
