@@ -102,7 +102,7 @@ try:
                 else:
                     vx = vy = 0
                 prev, prev_t = (dx, dy), now
-                ex, ey = KP * dx + KD * vx, KP * dy, KD * vy
+                ex, ey = KP * dx + KD * vx, KP * dy + KD * vy
                 
                 error = math.hypot(dx, dy)
                 if error < DEADBAND:
