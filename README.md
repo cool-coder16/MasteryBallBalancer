@@ -75,3 +75,7 @@ Also, I wanted to show off my workspace, because I was working till 11, and it g
 <img src="images/workspace.png" alt="Workspace image 1" width="45%">
 <img src="images/workspace2.png" alt="Workspace image 2" width="45%">
 </div>
+
+## IT FINALLY WORKS!!!!
+
+[Working Robot Video](images/working_bot.mp4)

@@ -179,3 +179,4 @@ finally:
     for ch in CHANNELS:
         kit.servo[ch].angle = None
     cv2.destroyAllWindows()
+    print("stopped")
