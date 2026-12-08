@@ -13,7 +13,7 @@ MIRROR_Y = True
 MIN_BLOB_AREA = 2250              # were 9000 / 27000 at 640x480 (a 320x240 image has 4x fewer pixels)
 MAX_BLOB_AREA = 6800
 
-TARGET_RADIUS = 75
+TARGET_RADIUS = 0
 ANGLE_SPEED = 1
 
 KP, KD = 0.06, 0.02              # were 0.03 / 0.006 at 640x480 (2x fewer pixels per mm now)
