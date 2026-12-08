@@ -13,6 +13,9 @@ MIRROR_Y = True
 MIN_BLOB_AREA = 2250              # were 9000 / 27000 at 640x480 (a 320x240 image has 4x fewer pixels)
 MAX_BLOB_AREA = 6800
 
+TARGET_RADIUS = 75
+ANGLE_SPEED = 1
+
 KP, KD = 0.06, 0.02              # were 0.03 / 0.006 at 640x480 (2x fewer pixels per mm now)
 prev = None
 
@@ -98,7 +101,11 @@ try:
         frame = pc2.capture_array()
         _t1 = time.time()
         cap_total += _t1 - _t0
+        
         target = (frame.shape[1] // 2 - 0.4, frame.shape[0] // 2 + 0.85)   # was -0.8 / +1.7 at 640x480
+        theta = math.radians((frames * ANGLE_SPEED) % 360)
+        offset = (TARGET_RADIUS * math.cos(theta), TARGET_RADIUS * math.sin(theta))
+        target = (target[0] + offset[0], target[1] + offset[1])
         
         hsv = frame.copy()
         inrange = hsv.copy()
