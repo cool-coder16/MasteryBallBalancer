@@ -20,6 +20,8 @@ frames = 0
 lost = 0
 HOLD_FRAMES = 4      # keep the last command this many frames when the ball is not seen
 t_fps = time.time()
+cap_total = 0.0      # seconds spent waiting for the camera, summed over 30 frames
+work_total = 0.0     # seconds spent processing + moving servos, summed over 30 frames
 KERNEL = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))
 
 def get_color(event, x, y, flags, param):
@@ -36,6 +38,27 @@ def move_servos(angles):
     for i in range(len(CHANNELS)):
         kit.servo[CHANNELS[i]].angle = angles[i]
 
+def report_camera():
+    """Print how much of the sensor the camera is really using (a cropped mode = a narrower view)."""
+    try:
+        full_w, full_h = pc2.camera_properties["PixelArraySize"]
+        x, y, w, h = pc2.capture_metadata()["ScalerCrop"]
+        sensor = pc2.camera_configuration().get("sensor", {})
+        print(f"camera: sensor mode {sensor.get('output_size')}, using {100 * w / full_w:.0f}% of the sensor width "
+              f"and {100 * h / full_h:.0f}% of its height", file=sys.stderr)
+        for m in pc2.sensor_modes:
+            cx, cy, cw, ch = m["crop_limits"]
+            full = cw >= 0.95 * full_w and ch >= 0.95 * full_h
+            kind = "FULL view" if full else f"CROPPED to {100 * cw / full_w:.0f}% x {100 * ch / full_h:.0f}%"
+            print(f"  mode {m['size']}  {m['fps']:.0f} fps  {kind}", file=sys.stderr)
+        if h < 0.9 * full_h:
+            print("  WARNING: the camera is cropped, so it sees a narrower view than the lens allows. "
+                  "Use one of the FULL view modes above.", file=sys.stderr)
+        else:
+            print("  OK: the full height of the sensor is in use.", file=sys.stderr)
+    except Exception as e:
+        print("camera check failed:", e, file=sys.stderr)
+
 print("running")
 
 pc2 = Picamera2()
@@ -49,6 +72,7 @@ for ch in CHANNELS:
     kit.servo[ch].set_pulse_width_range(500, 2500)
 
 time.sleep(1)
+report_camera()
 
 ret_color = np.array([60, 138, 26])
 # window = cv2.namedWindow("Camera")
@@ -64,10 +88,13 @@ try:
         frames += 1
         if frames % 30 == 0:
             _n = time.time()
-            print(f"fps {30 / (_n - t_fps):.1f}", file=sys.stderr)
-            t_fps = _n
+            print(f"fps {30 / (_n - t_fps):.1f}  capture {cap_total / 30 * 1000:.0f} ms  work {work_total / 30 * 1000:.0f} ms", file=sys.stderr)
+            t_fps, cap_total, work_total = _n, 0.0, 0.0
         
+        _t0 = time.time()
         frame = pc2.capture_array()
+        _t1 = time.time()
+        cap_total += _t1 - _t0
         target = (frame.shape[1] // 2 - 1.2, frame.shape[0] // 2 + 2.5)
         
         hsv = frame.copy()
@@ -135,6 +162,7 @@ try:
             
             
         if frames % 15 == 0: cv2.imwrite("Frame.jpg", display)
+        work_total += time.time() - _t1
 
 finally:
     for ch in CHANNELS:
