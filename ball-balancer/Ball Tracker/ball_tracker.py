@@ -1,6 +1,5 @@
 import cv2, math, sys, time
 import numpy as np
-from datetime import datetime
 from picamera2 import Picamera2
 from kinematics import servo_angles
 from adafruit_servokit import ServoKit
@@ -14,7 +13,7 @@ MIRROR_Y = True
 MIN_BLOB_AREA = 2250              # were 9000 / 27000 at 640x480 (a 320x240 image has 4x fewer pixels)
 MAX_BLOB_AREA = 6800
 
-KP, KD = 0.06, 0.012              # were 0.03 / 0.006 at 640x480 (2x fewer pixels per mm now)
+KP, KD = 0.06, 0.02              # were 0.03 / 0.006 at 640x480 (2x fewer pixels per mm now)
 prev = None
 
 frames = 0
