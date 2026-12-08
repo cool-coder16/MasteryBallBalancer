@@ -173,7 +173,8 @@ try:
             
         if frames % 15 == 0: cv2.imwrite("Frame.jpg", display)
         work_total += time.time() - _t1
-
+except KeyboardInterrupt:
+    pass
 finally:
     for ch in CHANNELS:
         kit.servo[ch].angle = None
