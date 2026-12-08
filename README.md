@@ -78,4 +78,4 @@ Also, I wanted to show off my workspace, because I was working till 11, and it g
 
 ## IT FINALLY WORKS!!!!
 
-[Working Robot Video](images/working_bot.mp4)
+[Working robot video](https://github.com/user-attachments/assets/993247ed-6eff-4d3e-90d8-54a81e268552)
