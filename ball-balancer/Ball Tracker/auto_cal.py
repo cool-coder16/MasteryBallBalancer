@@ -20,16 +20,17 @@ from adafruit_servokit import ServoKit
 from kinematics import servo_angles
 
 CHANNELS = [0, 1, 2]
-BALL_COLOR = np.array([60, 138, 26])      # same ball colour as ball_tracker.py
+BALL_COLOR = np.array([60, 138, 26])      # same ball color as ball_tracker.py
 ERRORS = np.array([65, 65, 65])
 MIN_AREA, MAX_AREA = 1000, 8000           # loose on purpose: a partly visible ball still counts
 SENSOR_MODE = (2304, 1296)                # full-view camera mode, same as ball_tracker.py
 KERNEL = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
 
-TILT = 4.0                                # degrees of tilt used for each push
-STOP_PX = 60                              # level the plate again once the ball has moved this far
+TILT = 3.5                                # degrees of tilt used for each push
+STOP_PX = 50                              # level the plate again once the ball has moved this far
 MAX_T = 0.9                               # ... or after this many seconds
-MAX_START = 35                            # the ball must start within this many pixels of the centre
+START_BOX = (70, 50)                      # the ball must start within +-70 px sideways and +-50 px up/down of the center
+EDGE_BOX = (125, 100)                     # level the plate early if the ball gets this far out (it is about to leave the view)
 AZS = [0, 180, 90, 270]                   # directions to push toward (plate frame; 90 = toward channel 0's servo)
 ROUNDS = 2                                # how many times to go through AZS
 BALL_MM = 40.0                            # ping-pong ball diameter
@@ -166,8 +167,12 @@ def main():
         p0 = wait_ready()
         if p0 is None:
             return None, "I can't see the ball. Is it on the plate and in view of the camera?"
-        if math.hypot(*p0) > MAX_START:
-            return None, "The ball is too far from the middle. Put it within about 3 cm of the centre."
+        if abs(p0[0]) > START_BOX[0] or abs(p0[1]) > START_BOX[1]:
+            side = ("right" if p0[0] > 0 else "left") if abs(p0[0]) > START_BOX[0] else ("up" if p0[1] > 0 else "down")
+            return None, (f"The ball is at ({p0[0]:.0f}, {p0[1]:.0f}) px from the center of the camera view. "
+                          f"It needs to be within +-{START_BOX[0]} px sideways and +-{START_BOX[1]} px up/down "
+                          f"(about 4 cm by 3 cm). Move it toward the {'left' if side == 'right' else 'right' if side == 'left' else 'bottom' if side == 'up' else 'top'} "
+                          f"of the view.")
         t0 = time.time()
         move(servo_angles(TILT, az))
         ts, xs, ys, areas, misses = [], [], [], [], 0
@@ -181,11 +186,12 @@ def main():
                     break
                 continue
             ts.append(t - t0); xs.append(b[0]); ys.append(b[1]); areas.append(b[2])
-            if math.hypot(b[0] - p0[0], b[1] - p0[1]) > STOP_PX:
+            if (math.hypot(b[0] - p0[0], b[1] - p0[1]) > STOP_PX
+                    or abs(b[0]) > EDGE_BOX[0] or abs(b[1]) > EDGE_BOX[1]):
                 break
         move(servo_angles(0, 0))
-        if len(ts) < 6:
-            return None, f"only {len(ts)} camera frames were usable (need 6). Try again."
+        if len(ts) < 5:
+            return None, f"only {len(ts)} camera frames were usable (need 5). Try again."
         moved = math.hypot(xs[-1] - p0[0], ys[-1] - p0[1])
         if moved < 8:
             return None, f"the ball barely moved ({moved:.0f} px). Is it stuck, or is the plate not tilting?"

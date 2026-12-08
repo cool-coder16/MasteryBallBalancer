@@ -21,7 +21,7 @@ from kinematics import servo_angles
 CHANNELS = [0, 1, 2]
 SERVO_AZ = [90, -30, -150]            # base direction of each servo (same order as CHANNELS)
 MIN_BLOB_AREA, MAX_BLOB_AREA = 1500, 10000
-BALL_COLOR = np.array([60, 138, 26])  # raw camera colour of the ball
+BALL_COLOR = np.array([60, 138, 26])  # raw camera color of the ball
 ERRORS = np.array([65, 65, 65])
 CONFIG_FILE = "tuner_config.json"
 
@@ -56,7 +56,7 @@ def solve_orientation(phis, targets):
 
 
 def plate_command(dx, dy):
-    """Same maths as ball_tracker.py. dx: ball right of centre, dy: ball above centre."""
+    """Same math as ball_tracker.py. dx: ball right of center, dy: ball above center."""
     if cfg["mirror_x"]: dx = -dx
     if cfg["mirror_y"]: dy = -dy
     err = math.hypot(dx, dy)
@@ -112,7 +112,7 @@ def run_calibration():
         dx = float(np.median([p[0] for p in pts]))
         dy = float(np.median([p[1] for p in pts]))
         if math.hypot(dx, dy) < 40:
-            print("The ball is too close to the centre. Put it near the edge. Type 'cal' to retry.")
+            print("The ball is too close to the center. Put it near the edge. Type 'cal' to retry.")
             return
         phi = math.degrees(math.atan2(dy, dx))
         phis.append(phi)

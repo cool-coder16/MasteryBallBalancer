@@ -2,9 +2,9 @@ import math
 import numpy as np
 
 R, L1, L2 = 125.6, 44.94, 89.5    # ball-joint radius, lower arm, upper arm (mm)
-RS = 70.1                         # centre of base to servo shaft (mm)
+RS = 70.1                         # center of base to servo shaft (mm)
 LEVEL_ARM_DEG = 30                # lower-arm angle above horizontal when the plate is level
-AZ = [90, -30, -150]              # servo directions around the centre (deg)
+AZ = [90, -30, -150]              # servo directions around the center (deg)
 SIGN = [1, 1, 1]                  # flip to -1 if a servo moves the wrong way
 TRIM = [0, -12, 6]                # per-servo offset in degrees
 

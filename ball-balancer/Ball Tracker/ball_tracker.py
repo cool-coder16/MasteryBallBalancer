@@ -7,7 +7,7 @@ from adafruit_servokit import ServoKit
 
 CHANNELS = [0, 1, 2]
 MAX_TILT, DEADBAND = 5, 5         # DEADBAND was 10 at 640x480
-SENSOR_MODE = (2304, 1296)        # full-view mode; the default 1536x864 mode is a 67% centre crop
+SENSOR_MODE = (2304, 1296)        # full-view mode; the default 1536x864 mode is a 67% center crop
 ALIGN_OFFSET = -114
 MIRROR_X = False
 MIRROR_Y = False
