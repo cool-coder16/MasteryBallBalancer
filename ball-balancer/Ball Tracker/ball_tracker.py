@@ -59,6 +59,7 @@ try:
         frames += 1
         
         frame = pc2.capture_array()
+        target = (frame.shape[1] // 2 - 1.2, frame.shape[0] // 2 + 2.5)
         
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
         hsv = frame.copy()
@@ -90,12 +91,11 @@ try:
                 
                 cv2.drawContours(display, contours, 0, (0, 0, 255), thickness=10, lineType=cv2.LINE_8)
                 cv2.drawMarker(display, center, (0, 0, 255), cv2.MARKER_CROSS, 20, 4, cv2.LINE_4)
-                window_center = (frame.shape[1] // 2, frame.shape[0] // 2)
-                cv2.line(display, center, window_center, (255, 0, 0), 5)
-                cv2.drawMarker(display, window_center, (0, 255, 0), cv2.MARKER_STAR, 20, 4, cv2.LINE_4)
+                cv2.line(display, center, target, (255, 0, 0), 5)
+                cv2.drawMarker(display, target, (0, 255, 0), cv2.MARKER_STAR, 20, 4, cv2.LINE_4)
                 
-                dx = center[0] - window_center[0]
-                dy = window_center[1] - center[1]
+                dx = center[0] - target[0]
+                dy = target[1] - center[1]
                 if MIRROR_X: dx *= -1
                 if MIRROR_Y: dy *= -1
                 
@@ -107,8 +107,6 @@ try:
                     vx = vy = 0
                 prev, prev_t = (dx, dy), now
                 ex, ey = KP * dx + KD * vx, KP * dy + KD * vy
-                
-                print(ex, ey)
                 
                 error = math.hypot(dx, dy)
                 if error < DEADBAND:
