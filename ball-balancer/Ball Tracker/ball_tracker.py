@@ -8,13 +8,15 @@ from adafruit_servokit import ServoKit
 CHANNELS = [0, 1, 2]
 MAX_TILT, DEADBAND = 5, 15
 ALIGN_OFFSET = -114
-MIRROR_X = True
+MIRROR_X = False
 MIRROR_Y = False
 MIN_BLOB_AREA = 1500
 MAX_BLOB_AREA = 100000
 
 KP, KD = 0.02, 0.004
 prev = None
+
+frames = 0
 
 def get_color(event, x, y, flags, param):
     global hsv, ret_color
@@ -54,6 +56,8 @@ move_servos(servo_angles(0, 0))
 
 try:
     while True:
+        frames += 1
+        
         frame = pc2.capture_array()
         
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
@@ -79,6 +83,7 @@ try:
             else:
                 contours = sorted(contours, key=lambda c: cv2.contourArea(c), reverse=True)
                 c = contours[0]
+                print(cv2.contourArea(c))
                 moment = cv2.moments(c)
                 
                 center = (moment['m10'] / moment['m00'], moment['m01'] / moment['m00'])
@@ -98,7 +103,7 @@ try:
                 now = time.time()
                 if prev is not None:
                     dt = max(now - prev_t, 1e-3)
-                    vx, vy = (dx - prev[0]) / dt, (dy - prev[1]) / 1
+                    vx, vy = (dx - prev[0]) / dt, (dy - prev[1]) / dt
                 else:
                     vx = vy = 0
                 prev, prev_t = (dx, dy), now
@@ -109,23 +114,13 @@ try:
                     tilt, az = 0, 0
                 else:
                     az = math.degrees(math.atan2(-ey, -ex)) + ALIGN_OFFSET
-                    tilt = min(MAX_TILT, KP * error)
+                    tilt = min(MAX_TILT, math.hypot(ex, ey))
                 
                 try: move_servos(servo_angles(tilt, az))
                 except ValueError: move_servos(servo_angles(0, 0))
             
             
-        cv2.imwrite("Frame.jpg", display)
-        
-        key = cv2.waitKey(1)
-        if key != -1:
-            if key == 27:
-                ret_color = None
-            elif key == 32:
-                # relative file paths, but should work on Mac and Pi
-                cv2.imwrite(f"images/{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}.png", display)
-                print("saved to", f"images/{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}.png")
-            else: break
+        if frames % 15 == 0: cv2.imwrite("Frame.jpg", display)
 
 finally:
     for ch in CHANNELS:
