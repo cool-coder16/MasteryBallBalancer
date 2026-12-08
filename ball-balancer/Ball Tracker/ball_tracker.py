@@ -6,12 +6,15 @@ from kinematics import servo_angles
 from adafruit_servokit import ServoKit
 
 CHANNELS = [0, 1, 2]
-MAX_TILT, KP, DEADBAND = 8, 0.03, 15
+MAX_TILT, DEADBAND = 5, 15
 ALIGN_OFFSET = -114
 MIRROR_X = True
 MIRROR_Y = False
 MIN_BLOB_AREA = 1500
 MAX_BLOB_AREA = 100000
+
+KP, KD = 0.02, 0.004
+prev = None
 
 def get_color(event, x, y, flags, param):
     global hsv, ret_color
@@ -91,11 +94,21 @@ try:
                 dy = window_center[1] - center[1]
                 if MIRROR_X: dx *= -1
                 if MIRROR_Y: dy *= -1
+                
+                now = time.time()
+                if prev is not None:
+                    dt = max(now - prev_t, 1e-3)
+                    vx, vy = (dx - prev[0]) / dt, (dy - prev[1]) / 1
+                else:
+                    vx = vy = 0
+                prev, prev_t = (dx, dy), now
+                ex, ey = KP * dx + KD * vx, KP * dy, KD * vy
+                
                 error = math.hypot(dx, dy)
                 if error < DEADBAND:
                     tilt, az = 0, 0
                 else:
-                    az = math.degrees(math.atan2(-dy, -dx)) + ALIGN_OFFSET
+                    az = math.degrees(math.atan2(-ey, -ex)) + ALIGN_OFFSET
                     tilt = min(MAX_TILT, KP * error)
                 
                 try: move_servos(servo_angles(tilt, az))
